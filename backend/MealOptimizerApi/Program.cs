@@ -1,3 +1,4 @@
+using MealOptimizerApi;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -14,7 +15,7 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod();
     });
 });
-
+builder.Services.AddSingleton<RecipeOptimizer>();
 var app = builder.Build();
 app.UseCors("AllowAngular");
 
@@ -47,6 +48,22 @@ app.MapGet("/weatherforecast", () =>
 
 app.MapGet("/api/health",()=>
 Results.Ok(new {message ="Connected to the food Recipe Optimizer API" }));
+
+app.MapPost("/api/optimize", (
+    OptimizeRequest request,
+    RecipeOptimizer optimizer) =>
+{
+    if (request.AvailableIngredients.Values.Any(quantity => quantity < 0))
+    {
+        return Results.BadRequest(new
+        {
+            error = "Ingredient quantities cannot be negative."
+        });
+    }
+
+    var result = optimizer.Optimize(request.AvailableIngredients);
+    return Results.Ok(result);
+});
 
 app.Run();
 

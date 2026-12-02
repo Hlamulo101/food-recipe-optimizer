@@ -57,6 +57,14 @@ public sealed class RecipeOptimizer
     public OptimizationResult Optimize(
         Dictionary<string, int> availableIngredients)
     {
+        ArgumentNullException.ThrowIfNull(availableIngredients);
+
+        if (availableIngredients.Any(ingredient => ingredient.Value < 0))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(availableIngredients),
+                "Ingredient quantities cannot be negative.");
+        }
         var available = new Dictionary<string, int>(
             availableIngredients,
             StringComparer.OrdinalIgnoreCase);
@@ -128,7 +136,7 @@ public sealed class RecipeOptimizer
             {
                 foreach (var item in recipe.Ingredients)
                 {
-                    remaining[item.Key] -= quantity * item.Value;
+                    remaining[item.Key] = remaining.GetValueOrDefault(item.Key) - quantity * item.Value;
                 }
 
                 currentCounts[recipeIndex] = quantity;
@@ -139,7 +147,7 @@ public sealed class RecipeOptimizer
 
                 foreach (var item in recipe.Ingredients)
                 {
-                    remaining[item.Key] += quantity * item.Value;
+                    remaining[item.Key] = remaining.GetValueOrDefault(item.Key) + quantity * item.Value;
                 }
             }
 
@@ -147,3 +155,4 @@ public sealed class RecipeOptimizer
         }
     }
 }
+

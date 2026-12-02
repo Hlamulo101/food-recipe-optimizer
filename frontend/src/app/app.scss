@@ -1,0 +1,80 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f5f6f2;
+  color: #24312b;
+  font-family: Arial, sans-serif;
+}
+
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 48px 20px;
+}
+
+.eyebrow {
+  color: #56805f;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+h1 {
+  margin: 8px 0;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+}
+
+.card {
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid #e1e7df;
+  border-radius: 16px;
+  background: white;
+}
+
+.ingredient-grid,
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+label {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid #cbd5cc;
+  border-radius: 8px;
+  font: inherit;
+}
+
+button {
+  margin-top: 24px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #356b45;
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.results h2 {
+  color: #356b45;
+}
+
+.error {
+  color: #b42318;
+}

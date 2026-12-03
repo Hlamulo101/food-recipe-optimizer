@@ -1,22 +1,32 @@
-<main class="page">
-  <header>
+<main class="page-shell">
+  <header class="hero">
     <p class="eyebrow">MEAL PLANNER</p>
     <h1>Food Recipe Optimizer</h1>
-    <p>Enter your available ingredients to find the combination that feeds the most people.</p>
+    <p class="hero-copy">
+      Use your available ingredients to find the recipe combination that feeds the most people.
+    </p>
   </header>
 
-  <form class="card" (ngSubmit)="optimize()">
-    <h2>Available ingredients</h2>
+  <form class="panel inventory-panel" (ngSubmit)="optimize()">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">YOUR STOCK</p>
+        <h2>Available ingredients</h2>
+      </div>
+      <p class="section-note">Set each quantity to a whole number of zero or more.</p>
+    </div>
 
     <div class="ingredient-grid">
       @for (ingredient of ingredientNames; track ingredient) {
-        <label>
-          {{ ingredient }}
+        <label class="ingredient-field">
+          <span>{{ ingredient }}</span>
           <input
             type="number"
             min="0"
             step="1"
+            inputmode="numeric"
             [name]="ingredient"
+            [attr.aria-label]="ingredient + ' quantity'"
             [(ngModel)]="availableIngredients[ingredient]"
             required
           />
@@ -24,40 +34,97 @@
       }
     </div>
 
-    <button type="submit" [disabled]="loading()">
-      {{ loading() ? 'Finding the best combination…' : 'Optimize recipes' }}
-    </button>
+    <div class="form-footer">
+      <p class="section-note">Assessment sample values are prefilled.</p>
+      <div class="actions">
+        <button
+          class="button button-secondary"
+          type="button"
+          (click)="resetIngredients()"
+          [disabled]="loading()"
+        >
+          Reset sample
+        </button>
+        <button class="button button-primary" type="submit" [disabled]="loading()">
+          {{ loading() ? 'Finding the best plan…' : 'Optimize recipes' }}
+        </button>
+      </div>
+    </div>
   </form>
 
+  @if (loading()) {
+    <div class="status-card loading-state" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Calculating the best combination for these ingredients…</span>
+    </div>
+  }
+
   @if (error()) {
-    <p class="error">{{ error() }}</p>
+    <section class="status-card error-state" role="alert" aria-live="assertive">
+      <span class="status-icon" aria-hidden="true">!</span>
+      <div>
+        <h2>We couldn’t calculate a plan</h2>
+        <p>{{ error() }}</p>
+      </div>
+    </section>
   }
 
   @if (result(); as plan) {
-    <section class="card results">
-      <h2>{{ plan.peopleFed }} people fed</h2>
-
-      <div class="result-grid">
+    <section class="panel results-panel" aria-live="polite">
+      <div class="results-heading">
         <div>
-          <h3>Recipe plan</h3>
-          @for (recipe of entries(plan.recipes); track recipe[0]) {
-            <p>{{ recipe[0] }} <strong>× {{ recipe[1] }}</strong></p>
-          }
+          <p class="eyebrow">OPTIMAL RESULT</p>
+          <h2>{{ plan.peopleFed }} people fed</h2>
+          <p class="section-note">Maximum people fed with the inventory entered above.</p>
         </div>
+        <div class="people-badge" aria-label="People fed">
+          <strong>{{ plan.peopleFed }}</strong>
+          <span>people</span>
+        </div>
+      </div>
 
-        <div>
-          <h3>Ingredients used</h3>
-          @for (item of entries(plan.ingredientsUsed); track item[0]) {
-            <p>{{ item[0] }} <strong>{{ item[1] }}</strong></p>
-          }
-        </div>
+      @if (entries(plan.recipes).length > 0) {
+        <section class="recipe-section" aria-labelledby="recipe-plan-heading">
+          <h3 id="recipe-plan-heading">Recipe plan</h3>
+          <div class="recipe-grid">
+            @for (recipe of entries(plan.recipes); track recipe[0]) {
+              <article class="recipe-item">
+                <span>{{ recipe[0] }}</span>
+                <strong>× {{ recipe[1] }}</strong>
+              </article>
+            }
+          </div>
+        </section>
+      } @else {
+        <p class="empty-state">
+          No complete recipe can be made with these quantities. Try increasing one or more ingredients.
+        </p>
+      }
 
-        <div>
-          <h3>Leftovers</h3>
-          @for (item of entries(plan.leftovers); track item[0]) {
-            <p>{{ item[0] }} <strong>{{ item[1] }}</strong></p>
-          }
-        </div>
+      <div class="stock-grid">
+        <section class="stock-card" aria-labelledby="used-heading">
+          <h3 id="used-heading">Ingredients used</h3>
+          <div class="stock-list">
+            @for (item of entries(plan.ingredientsUsed); track item[0]) {
+              <div class="stock-row">
+                <span>{{ item[0] }}</span>
+                <strong>{{ item[1] }}</strong>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="stock-card" aria-labelledby="leftovers-heading">
+          <h3 id="leftovers-heading">Leftovers</h3>
+          <div class="stock-list">
+            @for (item of entries(plan.leftovers); track item[0]) {
+              <div class="stock-row">
+                <span>{{ item[0] }}</span>
+                <strong>{{ item[1] }}</strong>
+              </div>
+            }
+          </div>
+        </section>
       </div>
     </section>
   }

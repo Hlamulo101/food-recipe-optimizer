@@ -143,3 +143,12 @@ dotnet test backend/MealOptimizer.slnx
 cd frontend
 npm run build
 ```
+## Screenshots
+
+### Ingredient input
+
+![Food Recipe Optimizer ingredient input](docs/screenshots/optimizer-input.png)
+
+### Optimization result
+
+![Food Recipe Optimizer result showing 12 people fed](docs/screenshots/optimizer-result.png)
